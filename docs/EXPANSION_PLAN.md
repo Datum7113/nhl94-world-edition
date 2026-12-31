@@ -45,15 +45,15 @@ follow this order.
 | 9 | Slovak Extraliga | 2 | 11 | 2,435 | planned | HTML, hockeyslovakia.sk | Handedness present, with blanks | Site returns 403 to scripts; some handedness; colours |
 | 10 | AHL | 2 | 5 | 5,863 | planned | HockeyTech lscluster feed, `client_code=ahl`, season 90 | Shoots field | Colours; logos are in the feed |
 | 11 | HockeyAllsvenskan | 2 | 10 | 2,763 | planned | hockeyallsvenskan.se JSON (Statnet) | Shoots field | `/api/all-players` returns the current season only; need a 2025-26 roster snapshot |
-| 12 | VHL | 2 | 13 | 1,754 | planned | vhlru.ru HTML | None in source | No handedness; colours |
-| 13 | Swiss League | 2 | 15 | 1,611 | planned | SIHF API now restricted; public access refused | Unknown | No data source; candidate for manual roster entry or SIHF permission |
+| 12 | VHL | 2 | 13 | 1,754 | planned | vhlru.ru HTML | None in source | No handedness; colours; possible outreach |
+| 13 | Swiss League | 2 | 15 | 1,611 | planned | SIHF API now restricted; public access refused | Unknown | No data source; candidate for manual roster entry or SIHF permission; possible outreach |
 | 14 | EIHL | 3 | 14 | 3,815 | planned | eSports, `eihl.hokejovyzapis.cz`, competition 3 | Stick field | Colours |
 | 15 | NCAA Division I | 3 | 16 | 3,513 | planned | ESPN API partial; rosters empty | Not in the partial API | Rosters must come from each school's athletics site; handedness; colours |
 | 16 | Ligue Magnus | 3 | 17 | 2,744 | planned | liguemagnus.com admin-ajax JSON and HTML | Unverified | Handedness unverified; colours |
 | 17 | EliteHockey Ligaen Norway | 3 | 19 | 2,114 | planned | HockeyLive Azure API | Unverified | Player routes and handedness unverified; colours |
 | 18 | Metal Ligaen Denmark | 3 | 20 | 1,769 | planned | eSports, `den.hokejovyzapis.cz`, game-level only | Unverified | No season roster file; build from game sheets; colours |
-| 19 | Polska Hokej Liga | 3 | 25 | 1,421 | planned | hokej.net HTML stats | None in source | No jersey numbers, handedness, or birth dates; colours |
-| 20 | Asia League | 3 | 28 | 1,174 | planned | asiaicehockey.com HTML | None in source | No handedness; 2025-26 roster availability unverified; colours |
+| 19 | Polska Hokej Liga | 3 | 25 | 1,421 | planned | hokej.net HTML stats | None in source | No jersey numbers, handedness, or birth dates; colours; possible outreach |
+| 20 | Asia League | 3 | 28 | 1,174 | planned | asiaicehockey.com HTML | None in source | No handedness; 2025-26 roster availability unverified; colours; possible outreach |
 | 21 | U Sports | 3 | 21 | unknown | planned | PrestoSports HTML; site returns 403 | Unverified | Crowd figure; rosters; handedness; colours |
 | 22 | Belarusian Extraleague | 3 | 22 | unknown | planned | extra.hockey.by HTML | Unverified | Crowd figure; handedness; season confirmation |
 | 23 | Kazakhstan Pro Hokei Ligasy | 3 | 26 | unknown | planned | pro.ligasy.kz HTML | Present in source | Crowd figure; colours |
@@ -61,7 +61,7 @@ follow this order.
 | 25 | DEL2 | 3 | 18 | 3,716 | planned | del-2.org HTML | Schusshand | Player pages return 403; colours |
 | 26 | Maxa liga | 3 | 23 | 1,518 | planned | hokej.cz HTML | Stick field | Site shows 2026-27; need a 2025-26 snapshot |
 | 27 | Mestis | 3 | 24 | 1,405 | planned | mestis.fi HTML | Some missing | No jersey numbers in the league list; some handedness |
-| 28 | Alps Hockey League | 3 | — | 803 | planned | hockeydata.net; API key needed | Unknown | Data key |
+| 28 | Alps Hockey League | 3 | — | 803 | planned | hockeydata.net; API key needed | Unknown | Data key; possible outreach |
 | — | Slovakia 1. liga | 3 | — | — | not surveyed | Not yet surveyed | — | Division-2 survey |
 | — | NCAA Division II and Division III | 4 | — | — | later | To be ranked later | — | Rank later |
 | — | Canadian college, including ACAC | 4 | — | — | later | To be ranked later | — | One rung below U Sports; rank later |
@@ -83,3 +83,11 @@ Roadmap Phase 6 roster pools, not playable leagues in this order:
   the exception.
 - The EliteProspects API is a paid option for handedness gaps. It is not
   planned.
+
+## Possible step: league outreach (not started)
+
+For low-data leagues, a possible later step is contacting the league by
+email or social media to explain the non-commercial fan project and ask
+for roster data: jersey numbers, positions, and handedness. Ask for data
+only, not brand or logo permission. No contact has been made. The
+maintainer decides when.
