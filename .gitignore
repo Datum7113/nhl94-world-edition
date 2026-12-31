@@ -1,0 +1,38 @@
+# User-supplied NHL Hockey '94 dump. Never commit or distribute ROM data.
+*.bin
+*.zip
+*.srm
+*.sav
+NHL94.bin
+nhl94.bin
+roms/
+
+# Build trees and generated files.
+build/
+build-*/
+out/
+cmake-build-*/
+**/CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# IDE / tooling.
+.vs/
+.vscode/
+*.user
+*.suo
+*.VC.db
+.idea/
+
+# Runtime leftovers.
+*.log
+__pycache__/
+*.pyc
+
+# Local build products. A match-engine build contains code translated
+# from the user's ROM and must not be committed or shared.
+*.exe
+*.dll
+*.pdb
+NHL94Recomp
+

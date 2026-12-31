@@ -1,0 +1,458 @@
+{
+  "season": "2025-2026",
+  "comment": "SAMPLE FIXTURE ONLY. Two leagues, two teams each, short rosters. Not a full 2025-2026 world dump.",
+  "leagues": [
+    {
+      "id": "nhl",
+      "name": "National Hockey League",
+      "short_name": "NHL",
+      "country": "USA/Canada",
+      "pyramid_id": "nhl",
+      "tier": 1,
+      "rink_standard": "nhl",
+      "rules": { "notes": "Placeholder for later NHL rule metadata." },
+      "teams": [
+        {
+          "id": "tor",
+          "league_id": "nhl",
+          "city": "Toronto",
+          "name": "Maple Leafs",
+          "abbrev": "TOR",
+          "home_color": [0, 32, 91],
+          "away_color": [255, 255, 255],
+          "players": [
+            {
+              "id": "tor-woll",
+              "full_name": "Joseph Woll",
+              "jersey_number": 60,
+              "position": "G",
+              "handedness": "L",
+              "ratings": {
+                "weight": 6, "agility": 5, "speed": 3, "offensive_awareness": 0,
+                "defensive_awareness": 5, "shot_power": 4, "shot_accuracy": 0,
+                "checking": 0, "stick_handling": 0, "passing": 4, "endurance": 4,
+                "roughness": 3, "aggression": 4,
+                "goalie_puck_control": 4, "goalie_stick_right": 4, "goalie_stick_left": 3,
+                "goalie_glove_right": 4, "goalie_glove_left": 4
+              },
+              "stats": { "season": "2025-2026", "games_played": 40, "wins": 22, "gaa": 2.70, "save_pct": 0.908, "shutouts": 3 }
+            },
+            {
+              "id": "tor-stolarz",
+              "full_name": "Anthony Stolarz",
+              "jersey_number": 41,
+              "position": "G",
+              "handedness": "L",
+              "ratings": {
+                "weight": 8, "agility": 4, "speed": 3, "offensive_awareness": 0,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 0,
+                "checking": 0, "stick_handling": 0, "passing": 3, "endurance": 3,
+                "roughness": 3, "aggression": 3,
+                "goalie_puck_control": 3, "goalie_stick_right": 3, "goalie_stick_left": 3,
+                "goalie_glove_right": 4, "goalie_glove_left": 3
+              }
+            },
+            {
+              "id": "tor-matthews",
+              "full_name": "Auston Matthews",
+              "jersey_number": 34,
+              "position": "C",
+              "handedness": "L",
+              "ratings": {
+                "weight": 8, "agility": 6, "speed": 5, "offensive_awareness": 6,
+                "defensive_awareness": 4, "shot_power": 6, "shot_accuracy": 6,
+                "checking": 3, "stick_handling": 6, "passing": 5, "endurance": 5,
+                "roughness": 2, "aggression": 3
+              },
+              "stats": { "season": "2025-2026", "games_played": 70, "goals": 40, "assists": 35, "points": 75, "plus_minus": 10, "pim": 18, "shots": 250 }
+            },
+            {
+              "id": "tor-nylander",
+              "full_name": "William Nylander",
+              "jersey_number": 88,
+              "position": "RW",
+              "handedness": "R",
+              "ratings": {
+                "weight": 6, "agility": 6, "speed": 6, "offensive_awareness": 6,
+                "defensive_awareness": 3, "shot_power": 5, "shot_accuracy": 5,
+                "checking": 2, "stick_handling": 6, "passing": 5, "endurance": 5,
+                "roughness": 2, "aggression": 2
+              }
+            },
+            {
+              "id": "tor-tavares",
+              "full_name": "John Tavares",
+              "jersey_number": 91,
+              "position": "C",
+              "handedness": "L",
+              "ratings": {
+                "weight": 7, "agility": 4, "speed": 4, "offensive_awareness": 5,
+                "defensive_awareness": 4, "shot_power": 5, "shot_accuracy": 5,
+                "checking": 3, "stick_handling": 5, "passing": 5, "endurance": 5,
+                "roughness": 2, "aggression": 2
+              }
+            },
+            {
+              "id": "tor-marner",
+              "full_name": "Mitch Marner",
+              "jersey_number": 16,
+              "position": "RW",
+              "handedness": "R",
+              "stats": { "season": "2025-2026", "games_played": 72, "goals": 25, "assists": 60, "points": 85, "plus_minus": 12, "pim": 16, "shots": 180 }
+            },
+            {
+              "id": "tor-knies",
+              "full_name": "Matthew Knies",
+              "jersey_number": 23,
+              "position": "LW",
+              "handedness": "L",
+              "ratings": {
+                "weight": 8, "agility": 4, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 4, "shot_power": 4, "shot_accuracy": 4,
+                "checking": 5, "stick_handling": 4, "passing": 4, "endurance": 5,
+                "roughness": 4, "aggression": 4
+              }
+            },
+            {
+              "id": "tor-rielly",
+              "full_name": "Morgan Rielly",
+              "jersey_number": 44,
+              "position": "LD",
+              "handedness": "L",
+              "ratings": {
+                "weight": 6, "agility": 5, "speed": 5, "offensive_awareness": 5,
+                "defensive_awareness": 4, "shot_power": 4, "shot_accuracy": 3,
+                "checking": 3, "stick_handling": 5, "passing": 5, "endurance": 5,
+                "roughness": 2, "aggression": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "mtl",
+          "league_id": "nhl",
+          "city": "Montreal",
+          "name": "Canadiens",
+          "abbrev": "MTL",
+          "home_color": [175, 30, 45],
+          "away_color": [255, 255, 255],
+          "players": [
+            {
+              "id": "mtl-montembeault",
+              "full_name": "Sam Montembeault",
+              "jersey_number": 35,
+              "position": "G",
+              "handedness": "L",
+              "ratings": {
+                "weight": 7, "agility": 4, "speed": 3, "offensive_awareness": 0,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 0,
+                "checking": 0, "stick_handling": 0, "passing": 3, "endurance": 4,
+                "roughness": 3, "aggression": 3,
+                "goalie_puck_control": 3, "goalie_stick_right": 4, "goalie_stick_left": 3,
+                "goalie_glove_right": 4, "goalie_glove_left": 4
+              }
+            },
+            {
+              "id": "mtl-suzuki",
+              "full_name": "Nick Suzuki",
+              "jersey_number": 14,
+              "position": "C",
+              "handedness": "R",
+              "ratings": {
+                "weight": 5, "agility": 5, "speed": 5, "offensive_awareness": 5,
+                "defensive_awareness": 5, "shot_power": 4, "shot_accuracy": 5,
+                "checking": 3, "stick_handling": 5, "passing": 6, "endurance": 6,
+                "roughness": 2, "aggression": 2
+              }
+            },
+            {
+              "id": "mtl-caufield",
+              "full_name": "Cole Caufield",
+              "jersey_number": 22,
+              "position": "RW",
+              "handedness": "R",
+              "ratings": {
+                "weight": 3, "agility": 6, "speed": 5, "offensive_awareness": 6,
+                "defensive_awareness": 3, "shot_power": 5, "shot_accuracy": 6,
+                "checking": 2, "stick_handling": 5, "passing": 4, "endurance": 5,
+                "roughness": 1, "aggression": 2
+              }
+            },
+            {
+              "id": "mtl-slafkovsky",
+              "full_name": "Juraj Slafkovsky",
+              "jersey_number": 20,
+              "position": "LW",
+              "handedness": "L",
+              "ratings": {
+                "weight": 10, "agility": 4, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 4, "shot_power": 5, "shot_accuracy": 4,
+                "checking": 5, "stick_handling": 4, "passing": 4, "endurance": 5,
+                "roughness": 3, "aggression": 4
+              }
+            },
+            {
+              "id": "mtl-hutson",
+              "full_name": "Lane Hutson",
+              "jersey_number": 48,
+              "position": "LD",
+              "handedness": "L",
+              "ratings": {
+                "weight": 2, "agility": 6, "speed": 5, "offensive_awareness": 6,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 4,
+                "checking": 2, "stick_handling": 6, "passing": 6, "endurance": 5,
+                "roughness": 1, "aggression": 1
+              }
+            },
+            {
+              "id": "mtl-matheson",
+              "full_name": "Mike Matheson",
+              "jersey_number": 8,
+              "position": "LD",
+              "handedness": "L",
+              "ratings": {
+                "weight": 6, "agility": 5, "speed": 6, "offensive_awareness": 4,
+                "defensive_awareness": 4, "shot_power": 4, "shot_accuracy": 3,
+                "checking": 3, "stick_handling": 4, "passing": 4, "endurance": 5,
+                "roughness": 3, "aggression": 3
+              }
+            },
+            {
+              "id": "mtl-dach",
+              "full_name": "Kirby Dach",
+              "jersey_number": 77,
+              "position": "C",
+              "handedness": "R",
+              "ratings": {
+                "weight": 9, "agility": 4, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 3, "shot_power": 4, "shot_accuracy": 4,
+                "checking": 4, "stick_handling": 4, "passing": 4, "endurance": 4,
+                "roughness": 3, "aggression": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shl",
+      "name": "Swedish Hockey League",
+      "short_name": "SHL",
+      "country": "Sweden",
+      "pyramid_id": "sweden",
+      "tier": 1,
+      "rink_standard": "hybrid",
+      "rules": { "notes": "Placeholder for later SHL / IIHF hybrid-rink metadata." },
+      "teams": [
+        {
+          "id": "frolunda",
+          "league_id": "shl",
+          "city": "Gothenburg",
+          "name": "Frolunda HC",
+          "abbrev": "FHC",
+          "home_color": [200, 16, 46],
+          "away_color": [0, 84, 63],
+          "players": [
+            {
+              "id": "fhc-hellberg",
+              "full_name": "Magnus Hellberg",
+              "jersey_number": 45,
+              "position": "G",
+              "handedness": "L",
+              "ratings": {
+                "weight": 9, "agility": 4, "speed": 3, "offensive_awareness": 0,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 0,
+                "checking": 0, "stick_handling": 0, "passing": 3, "endurance": 3,
+                "roughness": 3, "aggression": 3,
+                "goalie_puck_control": 3, "goalie_stick_right": 3, "goalie_stick_left": 3,
+                "goalie_glove_right": 4, "goalie_glove_left": 3
+              }
+            },
+            {
+              "id": "fhc-lundestrom",
+              "full_name": "Isac Lundestrom",
+              "jersey_number": 21,
+              "position": "C",
+              "handedness": "L",
+              "ratings": {
+                "weight": 6, "agility": 4, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 5, "shot_power": 3, "shot_accuracy": 4,
+                "checking": 4, "stick_handling": 4, "passing": 4, "endurance": 5,
+                "roughness": 2, "aggression": 3
+              }
+            },
+            {
+              "id": "fhc-soderblom",
+              "full_name": "Elmer Soderblom",
+              "jersey_number": 85,
+              "position": "LW",
+              "handedness": "L",
+              "ratings": {
+                "weight": 12, "agility": 3, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 3, "shot_power": 5, "shot_accuracy": 4,
+                "checking": 4, "stick_handling": 3, "passing": 3, "endurance": 4,
+                "roughness": 3, "aggression": 3
+              }
+            },
+            {
+              "id": "fhc-blomstrand",
+              "full_name": "Max Blomstrand",
+              "jersey_number": 12,
+              "position": "RW",
+              "handedness": "R",
+              "ratings": {
+                "weight": 5, "agility": 4, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 3, "shot_power": 4, "shot_accuracy": 4,
+                "checking": 3, "stick_handling": 4, "passing": 4, "endurance": 4,
+                "roughness": 2, "aggression": 2
+              }
+            },
+            {
+              "id": "fhc-larsson",
+              "full_name": "Adam Larsson",
+              "jersey_number": 5,
+              "position": "RD",
+              "handedness": "R",
+              "ratings": {
+                "weight": 8, "agility": 3, "speed": 3, "offensive_awareness": 3,
+                "defensive_awareness": 5, "shot_power": 4, "shot_accuracy": 3,
+                "checking": 6, "stick_handling": 3, "passing": 3, "endurance": 5,
+                "roughness": 4, "aggression": 5
+              }
+            },
+            {
+              "id": "fhc-lindholm",
+              "full_name": "Anton Lindholm",
+              "jersey_number": 3,
+              "position": "LD",
+              "handedness": "L",
+              "ratings": {
+                "weight": 6, "agility": 4, "speed": 4, "offensive_awareness": 3,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 3,
+                "checking": 4, "stick_handling": 3, "passing": 4, "endurance": 5,
+                "roughness": 3, "aggression": 3
+              }
+            },
+            {
+              "id": "fhc-holmstrom",
+              "full_name": "Simon Holmstrom",
+              "jersey_number": 10,
+              "position": "RW",
+              "handedness": "R",
+              "ratings": {
+                "weight": 5, "agility": 4, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 4,
+                "checking": 3, "stick_handling": 4, "passing": 4, "endurance": 4,
+                "roughness": 2, "aggression": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "djurgarden",
+          "league_id": "shl",
+          "city": "Stockholm",
+          "name": "Djurgardens IF",
+          "abbrev": "DIF",
+          "home_color": [0, 51, 102],
+          "away_color": [255, 204, 0],
+          "players": [
+            {
+              "id": "dif-jerabek",
+              "full_name": "Adam Reideborn",
+              "jersey_number": 30,
+              "position": "G",
+              "handedness": "L",
+              "ratings": {
+                "weight": 6, "agility": 4, "speed": 3, "offensive_awareness": 0,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 0,
+                "checking": 0, "stick_handling": 0, "passing": 3, "endurance": 3,
+                "roughness": 3, "aggression": 3,
+                "goalie_puck_control": 3, "goalie_stick_right": 3, "goalie_stick_left": 3,
+                "goalie_glove_right": 3, "goalie_glove_left": 4
+              }
+            },
+            {
+              "id": "dif-nordstrom",
+              "full_name": "Joakim Nordstrom",
+              "jersey_number": 20,
+              "position": "LW",
+              "handedness": "L",
+              "ratings": {
+                "weight": 5, "agility": 4, "speed": 5, "offensive_awareness": 3,
+                "defensive_awareness": 5, "shot_power": 3, "shot_accuracy": 3,
+                "checking": 4, "stick_handling": 3, "passing": 3, "endurance": 5,
+                "roughness": 3, "aggression": 3
+              }
+            },
+            {
+              "id": "dif-ekenas",
+              "full_name": "Linus Klasen",
+              "jersey_number": 89,
+              "position": "LW",
+              "handedness": "L",
+              "ratings": {
+                "weight": 4, "agility": 5, "speed": 4, "offensive_awareness": 5,
+                "defensive_awareness": 3, "shot_power": 4, "shot_accuracy": 5,
+                "checking": 2, "stick_handling": 5, "passing": 5, "endurance": 4,
+                "roughness": 2, "aggression": 2
+              }
+            },
+            {
+              "id": "dif-soderstrom",
+              "full_name": "Victor Soderstrom",
+              "jersey_number": 77,
+              "position": "RD",
+              "handedness": "R",
+              "ratings": {
+                "weight": 5, "agility": 5, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 3,
+                "checking": 3, "stick_handling": 4, "passing": 5, "endurance": 4,
+                "roughness": 2, "aggression": 2
+              }
+            },
+            {
+              "id": "dif-nyberg",
+              "full_name": "Daniel Brodin",
+              "jersey_number": 11,
+              "position": "C",
+              "handedness": "L",
+              "ratings": {
+                "weight": 5, "agility": 4, "speed": 4, "offensive_awareness": 4,
+                "defensive_awareness": 4, "shot_power": 3, "shot_accuracy": 4,
+                "checking": 3, "stick_handling": 4, "passing": 4, "endurance": 4,
+                "roughness": 2, "aggression": 2
+              }
+            },
+            {
+              "id": "dif-pettersson",
+              "full_name": "Marcus Kruger",
+              "jersey_number": 16,
+              "position": "C",
+              "handedness": "L",
+              "ratings": {
+                "weight": 5, "agility": 4, "speed": 4, "offensive_awareness": 3,
+                "defensive_awareness": 5, "shot_power": 3, "shot_accuracy": 3,
+                "checking": 4, "stick_handling": 4, "passing": 4, "endurance": 5,
+                "roughness": 2, "aggression": 3
+              }
+            },
+            {
+              "id": "dif-stromwall",
+              "full_name": "Malte Stromwall",
+              "jersey_number": 24,
+              "position": "RW",
+              "handedness": "R",
+              "ratings": {
+                "weight": 5, "agility": 5, "speed": 5, "offensive_awareness": 5,
+                "defensive_awareness": 3, "shot_power": 4, "shot_accuracy": 4,
+                "checking": 2, "stick_handling": 5, "passing": 4, "endurance": 4,
+                "roughness": 2, "aggression": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+diff -ruN a/game/game.toml b/game/game.toml
+--- a/game/game.toml	2026-12-31 04:13:25.381365731 +0000
++++ b/game/game.toml	2026-12-31 04:13:25.385365731 +0000
+@@ -100,3 +100,27 @@
+ [[inline_args]]
+ callee = 0x011DE2   # sub_11DE2: print inline string via sub_11DF4 (big glyphs)
+ length = "word"
++
++# World Edition instruction hooks. Addresses are CRC32 9438F5DD instruction
++# starts. The generated C calls genesis_game_instruction_hook before each site.
++[[widescreen_site]]
++addr = 0x0180B4
++kind = "game_hook"
++[[widescreen_site]]
++addr = 0x013D70
++kind = "game_hook"
++[[widescreen_site]]
++addr = 0x0F7110
++kind = "game_hook"
++[[widescreen_site]]
++addr = 0x010188
++kind = "game_hook"
++[[widescreen_site]]
++addr = 0x01018E
++kind = "game_hook"
++[[widescreen_site]]
++addr = 0x0F6CE4
++kind = "game_hook"
++[[widescreen_site]]
++addr = 0x0F6CEA
++kind = "game_hook"
+diff -ruN a/game/nhl94_spec.c b/game/nhl94_spec.c
+--- a/game/nhl94_spec.c	2026-12-31 04:13:25.377365729 +0000
++++ b/game/nhl94_spec.c	2026-12-31 04:13:25.385365731 +0000
+@@ -43,6 +43,14 @@
+     return "NHL 94 has no save-state resume point yet (quicksave/quickload disabled)";
+ }
+ 
++#ifdef NHL94_WORLD_EDITION
++int nhl94_world_recomp_handle_arg(const char *key, const char *val);
++void nhl94_world_recomp_on_post_reset(void);
++void nhl94_world_recomp_on_frame_pre(uint64_t frame_count);
++void nhl94_world_recomp_on_frame_post(uint64_t frame_count);
++int nhl94_world_instruction_hook(uint32_t pc);
++#endif
++
+ const GameSpec g_game_spec = {
+     .display_name           = "NHL Hockey '94",
+     .short_name             = "NHL94",
+@@ -77,14 +85,31 @@
+     .dispatch_main_loop_pc  = 0u,
+     .call_periodic          = NULL,
+ 
++#ifdef NHL94_WORLD_EDITION
++    .on_post_reset          = nhl94_world_recomp_on_post_reset,
++#else
+     .on_post_reset          = NULL,
++#endif
++#ifdef NHL94_WORLD_EDITION
++    .on_frame_pre           = nhl94_world_recomp_on_frame_pre,
++    .on_frame_post          = nhl94_world_recomp_on_frame_post,
++#else
+     .on_frame_pre           = NULL,
+     .on_frame_post          = NULL,
++#endif
+     .on_hblank              = NULL,
+ 
++#ifdef NHL94_WORLD_EDITION
++    .handle_arg             = nhl94_world_recomp_handle_arg,
++    .arg_usage              = "--home-league <id> --home <abbrev> --away-league <id> --away <abbrev> --rating-mode world|arcade --data-dir <path>",
++#else
+     .handle_arg             = NULL,
+     .arg_usage              = NULL,
++#endif
+     .dispatch_override      = NULL,
++#ifdef NHL94_WORLD_EDITION
++    .instruction_hook       = nhl94_world_instruction_hook,
++#endif
+ 
+     .fill_frame_record      = NULL,
+     .frame_record_version   = 0u,
+diff -ruN a/segagenesisrecomp/runner/main.c b/segagenesisrecomp/runner/main.c
+--- a/segagenesisrecomp/runner/main.c	2026-12-31 04:13:25.385365731 +0000
++++ b/segagenesisrecomp/runner/main.c	2026-12-31 04:13:25.385365731 +0000
+@@ -815,6 +815,24 @@
+         }
+     }
+ 
++#ifdef NHL94_WORLD_EDITION
++    {
++        extern uint8_t nhl94_world_pad_override(int player);
++        uint8_t forced = nhl94_world_pad_override((int)player_id);
++        switch (button_id) {
++            case GB_UP:    if (forced & 0x01) return cc_true; break;
++            case GB_DOWN:  if (forced & 0x02) return cc_true; break;
++            case GB_LEFT:  if (forced & 0x04) return cc_true; break;
++            case GB_RIGHT: if (forced & 0x08) return cc_true; break;
++            case GB_B:     if (forced & 0x10) return cc_true; break;
++            case GB_C:     if (forced & 0x20) return cc_true; break;
++            case GB_A:     if (forced & 0x40) return cc_true; break;
++            case GB_START: if (forced & 0x80) return cc_true; break;
++            default: break;
++        }
++    }
++#endif
++
+     /* Live input via the rebindable per-player map (keyboard + that player's
+      * gamepad, device-gated; see input_map.c). Both players resolve here. The
+      * 8 standard buttons map 1:1 onto GenesisButton; 6-button extras (X/Y/Z/
+@@ -1615,6 +1633,11 @@
+             custom_video_cli = argv[++i];
+         } else if (argv[i][0] != '-') {
+             rom_path = argv[i];
++        } else if (g_game_spec.handle_arg && argv[i][0] == '-') {
++            const char *val = (i + 1 < argc && argv[i + 1][0] != '-') ? argv[i + 1] : "";
++            if (g_game_spec.handle_arg(argv[i], val) && val[0]) {
++                ++i;
++            }
+         }
+     }
+ 
+@@ -2149,6 +2172,10 @@
+      * The own backend has no clownmdemu instance — glue keeps s_emu NULL and
+      * routes everything through g_machine. */
+     glue_init(rom_raw, rom_raw_len);
++    /* World Edition: g_rom is populated and the game fiber has not run yet. */
++    if (g_game_spec.on_post_reset) {
++        g_game_spec.on_post_reset();
++    }
+ 
+     /* Audio arch overhaul: initialise our cycle-stamped YM2612 + PSG
+      * instances. Safe to call on oracle too (init functions are idempotent
+@@ -2474,6 +2501,12 @@
+         { const Uint8 *ks = SDL_GetKeyboardState(NULL);
+           int held = ks[SDL_SCANCODE_TAB] || gamepad_turbo_held();
+           turbo = held ? 1 : (start_turbo ? 1 : 0);
++#ifdef NHL94_WORLD_EDITION
++          {
++              extern int nhl94_world_skip_boot_screens(void);
++              if (nhl94_world_skip_boot_screens()) turbo = 1;
++          }
++#endif
+ #if GENESIS_HAS_RECOMP_NET
+           if (genesis_netplay_active()) turbo = 0;
+ #endif
+@@ -2527,6 +2560,9 @@
+          * DoCycles switches to game fiber for each scanline's worth of
+          * cycles. Game code and VDP rendering interleave naturally. */
+         s_current_frame_for_input = frame_num;
++        if (g_game_spec.on_frame_pre) {
++            g_game_spec.on_frame_pre(frame_num);
++        }
+         { extern void glue_run_game_frame(void);
+           extern void glue_service_vblank(void);
+           extern void glue_reset_frame_sync(void);
+@@ -2749,6 +2785,9 @@
+         }
+ 
+         frame_num++;
++        if (g_game_spec.on_frame_post) {
++            g_game_spec.on_frame_post(frame_num);
++        }
+ 
+         if (g_game_spec.state_size) host_state_tick();
+ 
