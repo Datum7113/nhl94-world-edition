@@ -31,9 +31,9 @@ world-league database, rating mapper, promotion/relegation helpers, and
 ROM/WRAM team-injection layer around that engine. Upstream sources are
 fetched at build time and are not vendored here.
 
-See `docs/PROGRESS.md`, `docs/MAINTAINER_REVIEW.md`, `docs/WINDOWS_BUILD.md`,
-and `CREDITS.md` for architecture, verified ROM offsets, the Windows build,
-and credits.
+See `docs/PROGRESS.md`, `docs/EXPANSION_PLAN.md`, `docs/MAINTAINER_REVIEW.md`,
+`docs/WINDOWS_BUILD.md`, and `CREDITS.md` for architecture, the league
+expansion order, verified ROM offsets, the Windows build, and credits.
 
 ## Play a match
 
@@ -66,6 +66,20 @@ options from the command line or `world_edition.ini`. `--world-off`
 boots the unmodified 1994 game.
 
 Windows build and run steps are in `docs/WINDOWS_BUILD.md`.
+
+## Roadmap
+
+League expansion follows `docs/EXPANSION_PLAN.md`. Leagues are added in
+tier order, and within a tier by 2025-26 average crowd. The next league
+is the ICE Hockey League.
+
+Future features:
+
+- IIHF category: World Championship with the top division and Division I
+  promotion and relegation; an Olympic tournament; and the Olympic-year
+  versus non-Olympic-year difference. An Olympic year has a February
+  Olympic break with NHL players. The World Championship is every spring
+  and uses only NHL players whose clubs have been eliminated.
 
 ## Build the core library and tests (Linux or Windows, no ROM required)
 

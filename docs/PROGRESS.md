@@ -392,6 +392,20 @@ the original logo tiles. After this change CTest passed
 `nhl94_world_recomp_pregame`, `nhl94_world_recomp_bugfix`, and
 `nhl94_world_recomp_rink_art`.
 
+## Roadmap
+
+League expansion follows `docs/EXPANSION_PLAN.md`. The next league is the
+ICE Hockey League. Later tiers, college divisions, and the CHL and USHL
+prospect pools are listed there.
+
+Future features:
+
+- IIHF category: World Championship with the top division and Division I
+  promotion and relegation; an Olympic tournament; and the Olympic-year
+  versus non-Olympic-year difference. An Olympic year has a February
+  Olympic break with NHL players. The World Championship is every spring
+  and uses only NHL players whose clubs have been eliminated.
+
 ## Not in this run
 
 - A drawn home-team center-ice logo. The hide leaves a hook for
