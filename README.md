@@ -20,6 +20,16 @@ from their own dump.
 
 The expected USA/EU dump is 1,048,576 bytes, CRC32 `9438F5DD`.
 
+## Next up
+
+**Next up on main: rink sizes.** Each club will play on its real home
+rink. All Core 7 rinks are 60 m long, with widths from 26 m (NHL size)
+to 30 m (international), and many European rinks in between. The goal is
+exact per-arena widths. If that needs more engine work, three presets
+may land first: NHL 26 m, In between about 28 m, and International 30 m.
+
+Season mode is in testing on the `season-mode` branch.
+
 ## What this repository contains
 
 The on-ice match engine is [Mhopkinsinc/NHL94Recomp](https://github.com/Mhopkinsinc/NHL94Recomp)
@@ -69,9 +79,17 @@ Windows build and run steps are in `docs/WINDOWS_BUILD.md`.
 
 ## Roadmap
 
+**Next up on main: rink sizes.** Each club will play on its real home
+rink. All Core 7 rinks are 60 m long, with widths from 26 m (NHL size)
+to 30 m (international), and many European rinks in between. The goal is
+exact per-arena widths. If that needs more engine work, three presets
+may land first: NHL 26 m, In between about 28 m, and International 30 m.
+
+Season mode is in testing on the `season-mode` branch.
+
 League expansion follows `docs/EXPANSION_PLAN.md`. Leagues are added in
-tier order, and within a tier by 2025-26 average crowd. The next league
-is the ICE Hockey League.
+tier order, and within a tier by 2025-26 average crowd. After rink sizes,
+the next league is the ICE Hockey League.
 
 Future features:
 

@@ -394,9 +394,13 @@ the original logo tiles. After this change CTest passed
 
 ## Roadmap
 
-League expansion follows `docs/EXPANSION_PLAN.md`. The next league is the
-ICE Hockey League. Later tiers, college divisions, and the CHL and USHL
-prospect pools are listed there.
+Next up on main: rink sizes. Each club will play on its real home rink.
+All Core 7 rinks are 60 m long, with widths from 26 m (NHL size) to 30 m
+(international). Season mode is in testing on the `season-mode` branch.
+
+League expansion follows `docs/EXPANSION_PLAN.md`. After rink sizes, the
+next league is the ICE Hockey League. Later tiers, college divisions, and
+the CHL and USHL prospect pools are listed there.
 
 Future features:
 
