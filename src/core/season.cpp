@@ -305,6 +305,105 @@ void apply_outcome(SeasonGame& game, const SimOutcome& outcome, const std::strin
     game.box = outcome.box;
 }
 
+bool human_control(SeasonControl control) {
+    return control == SeasonControl::Player || control == SeasonControl::Coach;
+}
+
+void ensure_control(SeasonState& state, const std::string& abbrev, SeasonControl control) {
+    const std::string club = upper_ascii(abbrev);
+    if (club.empty()) {
+        return;
+    }
+    for (SeasonTeamControl& row : state.controls) {
+        if (row.abbrev == club) {
+            return;
+        }
+    }
+    SeasonTeamControl row;
+    row.abbrev = club;
+    row.control = control;
+    state.controls.push_back(row);
+}
+
+void fill_missing_controls(SeasonState& state, const std::string& player_team) {
+    const std::string player = upper_ascii(player_team);
+    if (!player.empty()) {
+        bool found = false;
+        for (SeasonTeamControl& row : state.controls) {
+            if (row.abbrev == player) {
+                row.control = SeasonControl::Player;
+                found = true;
+            }
+        }
+        if (!found) {
+            SeasonTeamControl row;
+            row.abbrev = player;
+            row.control = SeasonControl::Player;
+            state.controls.push_back(row);
+        }
+    }
+    for (const SeasonGame& game : state.games) {
+        ensure_control(state, game.home, SeasonControl::Computer);
+        ensure_control(state, game.away, SeasonControl::Computer);
+    }
+}
+
+// Resolve the controls used for one game. A later Tecmo-style season can
+// pass the club Player 1 chose when both sides are Player or Coach. The
+// other human club is Computer-controlled for that game only.
+void resolve_game_control(const SeasonState& state, SeasonGame& game, bool played,
+                          const std::string& preferred_active) {
+    const SeasonControl home = season_team_control(state, game.home);
+    const SeasonControl away = season_team_control(state, game.away);
+    const bool home_human = human_control(home);
+    const bool away_human = human_control(away);
+    game.active_team.clear();
+    if (!played && (home_human || away_human)) {
+        game.home_control = SeasonControl::Simulated;
+        game.away_control = SeasonControl::Simulated;
+        game.resolved_control = SeasonControl::Simulated;
+        return;
+    }
+    if (home_human && away_human) {
+        std::string active = upper_ascii(preferred_active);
+        if (active != game.home && active != game.away) {
+            active = game.home;
+        }
+        game.active_team = active;
+        if (active == game.home) {
+            game.home_control = home;
+            game.away_control = SeasonControl::Computer;
+            game.resolved_control = home;
+        } else {
+            game.home_control = SeasonControl::Computer;
+            game.away_control = away;
+            game.resolved_control = away;
+        }
+        return;
+    }
+    if (home_human) {
+        game.active_team = game.home;
+        game.home_control = home;
+        game.away_control = away == SeasonControl::Simulated ? SeasonControl::Simulated
+                                                             : SeasonControl::Computer;
+        game.resolved_control = played ? home : SeasonControl::Simulated;
+        return;
+    }
+    if (away_human) {
+        game.active_team = game.away;
+        game.away_control = away;
+        game.home_control = home == SeasonControl::Simulated ? SeasonControl::Simulated
+                                                             : SeasonControl::Computer;
+        game.resolved_control = played ? away : SeasonControl::Simulated;
+        return;
+    }
+    game.home_control = home;
+    game.away_control = away;
+    game.resolved_control =
+        (home == SeasonControl::Simulated || away == SeasonControl::Simulated) ? SeasonControl::Simulated
+                                                                              : SeasonControl::Computer;
+}
+
 SeasonGame* find_game(SeasonState& state, int game_id) {
     for (SeasonGame& game : state.games) {
         if (game.id == game_id) {
@@ -1323,7 +1422,7 @@ std::string serialize_state(const SeasonState& state) {
     out << "  \"version\": " << state.version << ",\n";
     out << "  \"seed\": \"" << state.seed << "\",\n";
     out << "  \"league\": \"" << json_escape(state.league_id) << "\",\n";
-    out << "  \"team\": \"" << json_escape(state.user_team) << "\",\n";
+    out << "  \"team\": \"" << json_escape(season_player_team(state)) << "\",\n";
     out << "  \"phase\": \"" << json_escape(state.phase) << "\",\n";
     out << "  \"trophy\": \"" << json_escape(state.trophy) << "\",\n";
     out << "  \"champion\": \"" << json_escape(state.champion) << "\",\n";
@@ -1331,6 +1430,14 @@ std::string serialize_state(const SeasonState& state) {
     out << "  \"in_progress_id\": " << state.in_progress_id << ",\n";
     out << "  \"in_progress_choice\": \"" << json_escape(state.in_progress_choice) << "\",\n";
     out << "  \"next_series_id\": " << state.next_series_id << ",\n";
+    out << "  \"controls\": [\n";
+    for (std::size_t i = 0; i < state.controls.size(); ++i) {
+        const SeasonTeamControl& row = state.controls[i];
+        out << "    {\"team\": \"" << json_escape(row.abbrev) << "\", \"control\": \""
+            << season_control_name(row.control) << "\"}";
+        out << (i + 1 < state.controls.size() ? ",\n" : "\n");
+    }
+    out << "  ],\n";
     out << "  \"games\": [\n";
     for (std::size_t i = 0; i < state.games.size(); ++i) {
         const SeasonGame& g = state.games[i];
@@ -1343,6 +1450,9 @@ std::string serialize_state(const SeasonState& state) {
             << ", \"ag\": " << g.away_goals << ", \"hs\": " << g.home_shots << ", \"as\": " << g.away_shots
             << ", \"ot\": " << (g.overtime ? "true" : "false")
             << ", \"so\": " << (g.shootout ? "true" : "false") << ", \"by\": \"" << json_escape(g.decided_by)
+            << "\", \"hc\": \"" << season_control_name(g.home_control) << "\", \"ac\": \""
+            << season_control_name(g.away_control) << "\", \"ctrl\": \""
+            << season_control_name(g.resolved_control) << "\", \"active\": \"" << json_escape(g.active_team)
             << "\", \"box\": \"" << json_escape(g.box) << "\"}";
         out << (i + 1 < state.games.size() ? ",\n" : "\n");
     }
@@ -1397,7 +1507,7 @@ bool parse_state(const std::string& text, SeasonState& state, std::string& error
         state.seed = static_cast<std::uint64_t>(seed->number);
     }
     state.league_id = json_string(root, "league");
-    state.user_team = json_string(root, "team");
+    const std::string legacy_team = json_string(root, "team");
     state.phase = json_string(root, "phase");
     state.trophy = json_string(root, "trophy");
     state.champion = json_string(root, "champion");
@@ -1408,6 +1518,19 @@ bool parse_state(const std::string& text, SeasonState& state, std::string& error
     state.in_progress_id = json_int(root, "in_progress_id", -1);
     state.in_progress_choice = json_string(root, "in_progress_choice");
     state.next_series_id = json_int(root, "next_series_id", 1);
+    const json::Value* controls = root.get("controls");
+    if (controls && controls->is_array()) {
+        for (const json::Value& item : controls->array) {
+            SeasonTeamControl row;
+            row.abbrev = upper_ascii(json_string(item, "team"));
+            SeasonControl control = SeasonControl::Computer;
+            season_control_from_name(json_string(item, "control"), control);
+            row.control = control;
+            if (!row.abbrev.empty()) {
+                state.controls.push_back(row);
+            }
+        }
+    }
     const json::Value* games = root.get("games");
     if (games && games->is_array()) {
         for (const json::Value& item : games->array) {
@@ -1429,6 +1552,19 @@ bool parse_state(const std::string& text, SeasonState& state, std::string& error
             game.overtime = json_bool(item, "ot");
             game.shootout = json_bool(item, "so");
             game.decided_by = json_string(item, "by");
+            SeasonControl home_control = SeasonControl::Computer;
+            SeasonControl away_control = SeasonControl::Computer;
+            SeasonControl resolved = SeasonControl::Computer;
+            if (season_control_from_name(json_string(item, "hc"), home_control)) {
+                game.home_control = home_control;
+            }
+            if (season_control_from_name(json_string(item, "ac"), away_control)) {
+                game.away_control = away_control;
+            }
+            if (season_control_from_name(json_string(item, "ctrl"), resolved)) {
+                game.resolved_control = resolved;
+            }
+            game.active_team = upper_ascii(json_string(item, "active"));
             game.box = json_string(item, "box");
             state.games.push_back(game);
         }
@@ -1451,6 +1587,11 @@ bool parse_state(const std::string& text, SeasonState& state, std::string& error
             row.winner = json_string(item, "winner");
             state.series.push_back(row);
         }
+    }
+    if (state.controls.empty()) {
+        fill_missing_controls(state, legacy_team);
+    } else {
+        fill_missing_controls(state, "");
     }
     error.clear();
     return true;
@@ -1507,11 +1648,18 @@ bool season_create(const WorldDatabase& db, const std::string& league_id, const 
         return false;
     }
     out = SeasonState{};
+    out.version = 2;
     out.seed = seed ? seed : 1;
     out.league_id = lower_ascii(league_id);
-    out.user_team = upper_ascii(club->abbrev);
     out.trophy = season_rules(out.league_id).trophy;
     out.last_choice = "1p";
+    const std::string player = upper_ascii(club->abbrev);
+    for (const Team& row : league->teams) {
+        SeasonTeamControl control;
+        control.abbrev = upper_ascii(row.abbrev);
+        control.control = control.abbrev == player ? SeasonControl::Player : SeasonControl::Computer;
+        out.controls.push_back(control);
+    }
     build_schedule(out, *league);
     error.clear();
     return true;
@@ -1530,12 +1678,73 @@ int season_next_game(const SeasonState& state) {
     return -1;
 }
 
-bool season_user_in_game(const SeasonState& state, int game_index) {
+const char* season_control_name(SeasonControl control) {
+    switch (control) {
+        case SeasonControl::Player:
+            return "player";
+        case SeasonControl::Coach:
+            return "coach";
+        case SeasonControl::Simulated:
+            return "simulated";
+        case SeasonControl::Computer:
+        default:
+            return "computer";
+    }
+}
+
+bool season_control_from_name(const std::string& name, SeasonControl& out) {
+    const std::string key = lower_ascii(name);
+    if (key == "player") {
+        out = SeasonControl::Player;
+        return true;
+    }
+    if (key == "coach") {
+        out = SeasonControl::Coach;
+        return true;
+    }
+    if (key == "computer") {
+        out = SeasonControl::Computer;
+        return true;
+    }
+    if (key == "simulated") {
+        out = SeasonControl::Simulated;
+        return true;
+    }
+    return false;
+}
+
+SeasonControl season_team_control(const SeasonState& state, const std::string& abbrev) {
+    const std::string club = upper_ascii(abbrev);
+    for (const SeasonTeamControl& row : state.controls) {
+        if (row.abbrev == club) {
+            return row.control;
+        }
+    }
+    return SeasonControl::Computer;
+}
+
+std::string season_player_team(const SeasonState& state) {
+    for (const SeasonTeamControl& row : state.controls) {
+        if (row.control == SeasonControl::Player) {
+            return row.abbrev;
+        }
+    }
+    return {};
+}
+
+bool season_human_in_game(const SeasonState& state, int game_index) {
     if (game_index < 0 || game_index >= static_cast<int>(state.games.size())) {
         return false;
     }
     const SeasonGame& game = state.games[static_cast<std::size_t>(game_index)];
-    return game.home == state.user_team || game.away == state.user_team;
+    const SeasonControl home = season_team_control(state, game.home);
+    const SeasonControl away = season_team_control(state, game.away);
+    return home == SeasonControl::Player || home == SeasonControl::Coach ||
+           away == SeasonControl::Player || away == SeasonControl::Coach;
+}
+
+bool season_user_in_game(const SeasonState& state, int game_index) {
+    return season_human_in_game(state, game_index);
 }
 
 bool season_save(const std::string& path, const SeasonState& state, std::string& error) {
@@ -1551,7 +1760,9 @@ bool season_sim_game(const WorldDatabase& db, SeasonState& state, int game_id,
     }
     SeasonState next = state;
     SeasonGame* copy = find_game(next, game_id);
-    const bool user_game = copy->home == next.user_team || copy->away == next.user_team;
+    const int game_index = static_cast<int>(copy - next.games.data());
+    const bool user_game = season_human_in_game(next, game_index);
+    resolve_game_control(next, *copy, false, "");
     if (!resolve_game(db, next, *copy, "sim", error)) {
         return false;
     }
@@ -1602,6 +1813,8 @@ bool season_begin_played_game(SeasonState& state, int game_id, const std::string
         return false;
     }
     SeasonState next = state;
+    SeasonGame* pending = find_game(next, game_id);
+    resolve_game_control(next, *pending, true, season_player_team(next));
     next.in_progress_id = game_id;
     next.in_progress_choice = choice;
     next.last_choice = choice;
@@ -1623,6 +1836,9 @@ bool season_finish_played_game(const WorldDatabase& db, SeasonState& state, int 
     }
     SeasonState next = state;
     SeasonGame* copy = find_game(next, game_id);
+    if (copy->active_team.empty()) {
+        resolve_game_control(next, *copy, true, season_player_team(next));
+    }
     copy->home_shots = home_shots;
     copy->away_shots = away_shots;
     if (home_goals == away_goals && !copy->allow_tie) {
@@ -1666,15 +1882,19 @@ bool season_finish_played_game(const WorldDatabase& db, SeasonState& state, int 
     return true;
 }
 
-bool season_load(const std::string& path, const WorldDatabase& db, SeasonState& state,
-                 std::string& error) {
+bool season_read(const std::string& path, SeasonState& state, std::string& error) {
     std::string text;
     if (!read_file(path, text)) {
         error = "could not read " + path;
         return false;
     }
+    return parse_state(text, state, error);
+}
+
+bool season_load(const std::string& path, const WorldDatabase& db, SeasonState& state,
+                 std::string& error) {
     SeasonState loaded;
-    if (!parse_state(text, loaded, error)) {
+    if (!season_read(path, loaded, error)) {
         return false;
     }
     if (loaded.in_progress_id >= 0) {
@@ -1683,6 +1903,7 @@ bool season_load(const std::string& path, const WorldDatabase& db, SeasonState& 
             if (!resolve_game(db, loaded, *game, "reload-sim", error)) {
                 return false;
             }
+            game->resolved_control = SeasonControl::Simulated;
         }
         loaded.in_progress_id = -1;
         loaded.in_progress_choice.clear();

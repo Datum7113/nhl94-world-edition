@@ -17,6 +17,16 @@ int nhl94_world_run_team_picker(void) {
 int nhl94_world_run_main_menu(void) {
     return 1;
 }
+int nhl94_world_run_season(int continue_existing) {
+    (void)continue_existing;
+    return 0;
+}
+int nhl94_world_season_save_exists(void) {
+    return 0;
+}
+const char* nhl94_world_season_save_path(void) {
+    return "season.json";
+}
 void nhl94_world_set_game_windows_visible(int visible) {
     (void)visible;
 }

@@ -411,6 +411,9 @@ bool store_state(const nhl94_world::MainMenuState& state) {
 
 }  // namespace
 
+extern "C" int nhl94_world_run_season(int continue_existing);
+extern "C" int nhl94_world_season_save_exists(void);
+
 extern "C" void nhl94_world_set_game_windows_visible(int visible) {
     for (Uint32 id = 1; id <= 8; ++id) {
         SDL_Window* window = SDL_GetWindowFromID(id);
@@ -489,8 +492,30 @@ extern "C" int nhl94_world_run_main_menu(void) {
                 done = true;
             } else if (nav == Nav::Accept) {
                 if (state.row == static_cast<int>(nhl94_world::MenuRow::StartGame)) {
-                    started = store_state(state);
-                    done = true;
+                    if (state.match.play_mode == nhl94_world::kPlayModeSeason) {
+                        cache.clear();
+                        SDL_DestroyRenderer(renderer);
+                        SDL_DestroyWindow(window);
+                        renderer = nullptr;
+                        window = nullptr;
+                        if (pad) {
+                            SDL_GameControllerClose(pad);
+                            pad = nullptr;
+                        }
+                        // An existing save continues. A new season starts only when none is saved.
+                        if (nhl94_world_run_season(nhl94_world_season_save_exists()) != 0) {
+                            started = true;
+                            done = true;
+                        } else if (!open_window("NHL '94 World Edition", window, renderer)) {
+                            return 0;
+                        } else {
+                            cache.renderer = renderer;
+                            pad = open_pad();
+                        }
+                    } else {
+                        started = store_state(state);
+                        done = true;
+                    }
                 } else if (nhl94_world::menu_row_is_team(state.row)) {
                     const bool home = state.row == static_cast<int>(nhl94_world::MenuRow::Team1);
                     std::string league = home ? state.match.home_league : state.match.away_league;

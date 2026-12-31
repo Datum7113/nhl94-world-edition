@@ -27,6 +27,9 @@ void test_main_menu() {
     CHECK_EQ(std::string(nhl94_world::menu_option_text(state, state.row)), std::string("Exhibition"));
     std::string error;
     CHECK(nhl94_world::menu_adjust(state, loaded.db, 1, error));
+    CHECK_EQ(state.match.play_mode, nhl94_world::kPlayModeSeason);
+    CHECK_EQ(std::string(nhl94_world::menu_option_text(state, state.row)), std::string("Season"));
+    CHECK(nhl94_world::menu_adjust(state, loaded.db, 1, error));
     CHECK_EQ(state.match.play_mode, nhl94_world::kPlayModeNewPlayoffs);
     CHECK_EQ(state.match.players, 7);
     CHECK(nhl94_world::menu_adjust(state, loaded.db, 1, error));

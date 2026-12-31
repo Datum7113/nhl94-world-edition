@@ -21,8 +21,8 @@ std::string upper_ascii(std::string text) {
     return text;
 }
 
-const int kPlayModes[] = {kPlayModeExhibition, kPlayModeNewPlayoffs, kPlayModeNewPlayoffs7,
-                          kPlayModeShootout};
+const int kPlayModes[] = {kPlayModeExhibition, kPlayModeSeason, kPlayModeNewPlayoffs,
+                          kPlayModeNewPlayoffs7, kPlayModeShootout};
 const int kExhibitionPlayers[] = {1, 2, 3, 4, 0};
 const int kPlayoffPlayers[] = {7, 5, 6};
 const int kShootoutPlayers[] = {0, 1, 2, 4};
@@ -282,6 +282,8 @@ const char* menu_play_mode_name(int value) {
     switch (value) {
         case kPlayModeExhibition:
             return "Exhibition";
+        case kPlayModeSeason:
+            return "Season";
         case kPlayModeNewPlayoffs:
             return "New Playoffs";
         case kPlayModeNewPlayoffs7:
@@ -407,6 +409,10 @@ bool menu_parse_play_mode(const std::string& text, int& value) {
     const std::string key = option_key(text);
     if (key == "exhibition" || key == "regular" || key == "regular-season" || key == "0") {
         value = kPlayModeExhibition;
+        return true;
+    }
+    if (key == "season") {
+        value = kPlayModeSeason;
         return true;
     }
     if (key == "new-playoffs" || key == "playoffs" || key == "2") {

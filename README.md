@@ -58,6 +58,17 @@ The 1994 NHL logos are not used for World Edition clubs.
 In the game, the arrow keys move, Enter is Start, and Z, X, and C are
 A, B, and C.
 
+Play Mode also offers Season. Season setup picks a league and a club.
+The season hub then plays that club through preseason, the regular season,
+and the playoffs. Before each of that club's games, choose 1 Player,
+2 Players, or Sim. The last choice is the default for the next game.
+Each finished game records whether it was played 1 Player, played
+2 Players, or simulated. The save also stores each club's control
+setting. v1 marks the chosen club Player and every other club Computer,
+and each game records the control used for that game. Every other game
+is simulated. A simulation is written to `season.json` before the result
+is shown. Start the game again after a played match to return to the hub.
+
 `--classic-menus` restores the EA logo, title, and 1994 setup screens.
 Classic Quirks defaults to Off, which fixes the verified 1994 gameplay
 bugs. On restores the original behavior. `--classic-quirks` turns it On.

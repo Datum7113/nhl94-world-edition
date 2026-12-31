@@ -530,7 +530,7 @@ bool apply_menu_option_defaults(std::uint8_t* rom, std::size_t rom_size, int pla
         rom[addr] = 0;
         rom[addr + 1] = static_cast<std::uint8_t>(value & 0xFF);
     };
-    write_word(kMenuDefaultsRom, play_mode);
+    write_word(kMenuDefaultsRom, play_mode == 100 ? 0 : play_mode);
     write_word(kMenuDefaultsRom + 2u, players);
     write_word(kMenuPeriodDefaultRom, period_length);
     write_word(kMenuPeriodDefaultRom + 2u, goalies);

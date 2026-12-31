@@ -6,6 +6,8 @@
 #include "nhl94_world/nhl94_rink_art.h"
 #include "nhl94_world/nhl94_rom.hpp"
 #include "nhl94_world/nhl94_world_bridge.h"
+#include "nhl94_world/season.hpp"
+#include "nhl94_world/world_db.hpp"
 
 /* genesis_runtime.h is a C header with no extern "C" guard. Including it from
  * C++ without this block makes MSVC mangle g_rom (and every other runner
@@ -24,6 +26,8 @@ extern "C" {
 #else
 #include <unistd.h>
 #endif
+
+extern "C" const char* nhl94_world_season_save_path(void);
 
 namespace {
 
@@ -93,6 +97,74 @@ void write_ram16(uint32_t addr, uint16_t value) {
     g_ram[addr + 1] = static_cast<uint8_t>(value & 0xFF);
 }
 
+uint16_t ram16(uint32_t addr) {
+    return static_cast<uint16_t>((static_cast<uint16_t>(g_ram[addr]) << 8) | g_ram[addr + 1]);
+}
+
+// Played season games. Scores are the verified team-record words HmGoals
+// $C6DA and AwGoals $CA3E. The game is treated as over once period gsp
+// $C466 is at least 2, the clock $C468 has reached 0, and the score has
+// stayed still long enough that overtime or a shootout is no longer coming.
+bool g_season_watch = false;
+bool g_season_saved = false;
+int g_season_stable = 0;
+int g_season_last_home = -1;
+int g_season_last_away = -1;
+
+void season_watch_result() {
+    if (!g_season_watch || g_season_saved) {
+        return;
+    }
+    const int home = ram16(0xC6DAu);
+    const int away = ram16(0xCA3Eu);
+    const int period = ram16(0xC466u);
+    const int clock = ram16(0xC468u);
+    if (period < 2 || clock != 0) {
+        g_season_stable = 0;
+        g_season_last_home = home;
+        g_season_last_away = away;
+        return;
+    }
+    if (home == g_season_last_home && away == g_season_last_away) {
+        ++g_season_stable;
+    } else {
+        g_season_stable = 0;
+        g_season_last_home = home;
+        g_season_last_away = away;
+    }
+    const int wait = home == away ? 900 : 180;
+    if (g_season_stable < wait) {
+        return;
+    }
+
+    nhl94_world::SeasonState state;
+    std::string error;
+    const char* save = nhl94_world_season_save_path();
+    if (!nhl94_world::season_read(save, state, error) || state.in_progress_id < 0) {
+        g_season_saved = true;
+        return;
+    }
+    bool mode_ok = false;
+    const nhl94_world::LoadResult loaded = nhl94_world::load_league_directory(
+        nhl94_world_selection_data_dir(), nhl94_world::RatingScaleMode::WorldAbsolute);
+    (void)mode_ok;
+    if (!loaded.ok) {
+        fprintf(stderr, "world edition: season result not saved: %s\n", loaded.error.c_str());
+        return;
+    }
+    const int shots_home = ram16(0xC6CEu);
+    const int shots_away = ram16(0xCA32u);
+    if (!nhl94_world::season_finish_played_game(loaded.db, state, state.in_progress_id, home, away,
+                                                shots_home, shots_away, save, error)) {
+        fprintf(stderr, "world edition: season result not saved: %s\n", error.c_str());
+        return;
+    }
+    g_season_saved = true;
+    fprintf(stderr,
+            "world edition: season result saved, %d-%d. Start the game again to return to the season hub.\n",
+            home, away);
+}
+
 
 void apply_menu_words_to_wram() {
     int play_mode = 0;
@@ -103,7 +175,8 @@ void apply_menu_words_to_wram() {
     int penalties = 0;
     int lines = 1;
     nhl94_world_menu_options(&play_mode, &players, &period, &goalies, &records, &penalties, &lines);
-    write_ram16(nhl94_world::kMenuOptionsWram, static_cast<uint16_t>(play_mode));
+    // Season is a World Edition mode. The cartridge still plays one Exhibition game.
+    write_ram16(nhl94_world::kMenuOptionsWram, static_cast<uint16_t>(play_mode == 100 ? 0 : play_mode));
     write_ram16(nhl94_world::kMenuOptionsWram + 2, static_cast<uint16_t>(players));
     write_ram16(nhl94_world::kMenuTeam1Wram, 0);
     write_ram16(nhl94_world::kMenuTeam2Wram, 1);
@@ -145,6 +218,9 @@ void arm_pregame_skip() {
 
 extern "C" int nhl94_world_run_team_picker(void);
 extern "C" int nhl94_world_run_main_menu(void);
+extern "C" int nhl94_world_run_season(int continue_existing);
+extern "C" int nhl94_world_season_save_exists(void);
+extern "C" const char* nhl94_world_season_save_path(void);
 extern "C" void nhl94_world_set_game_windows_visible(int visible);
 
 extern "C" int nhl94_world_recomp_handle_arg(const char* key, const char* val) {
@@ -206,6 +282,7 @@ extern "C" void nhl94_world_recomp_on_frame_pre(uint64_t frame_count) {
 extern "C" void nhl94_world_recomp_on_frame_post(uint64_t frame_count) {
     (void)frame_count;
     nhl94_world_apply_rink_art();
+    season_watch_result();
     if (g_skip_boot && !g_skip_done &&
         ram32(nhl94_world::kVblankPtrWram) == nhl94_world::kPregameVblank) {
         apply_menu_words_to_wram();
@@ -300,15 +377,28 @@ extern "C" void nhl94_world_recomp_on_post_reset(void) {
         return;
     }
 
-    if (!nhl94_world_quick_start() && !std::getenv("NHL94_MENU_AUTO")) {
+    bool season_match = false;
+    if (!nhl94_world_quick_start() && !std::getenv("NHL94_MENU_AUTO") &&
+        nhl94_world_season_save_exists()) {
+        season_match = nhl94_world_run_season(1) != 0;
+    }
+    if (!season_match && !nhl94_world_quick_start() && !std::getenv("NHL94_MENU_AUTO")) {
         if (!nhl94_world_run_main_menu()) {
             fprintf(stderr, "world edition: main menu did not start a match\n");
             exit(1);
         }
-    } else if (std::getenv("NHL94_MENU_AUTO") && !nhl94_world_quick_start()) {
+    } else if (!season_match && std::getenv("NHL94_MENU_AUTO") && !nhl94_world_quick_start()) {
         if (!nhl94_world_run_main_menu()) {
             fprintf(stderr, "world edition: main menu did not start a match\n");
             exit(1);
+        }
+    }
+    if (season_match || nhl94_world_season_save_exists()) {
+        nhl94_world::SeasonState pending;
+        std::string pending_error;
+        if (nhl94_world::season_read(nhl94_world_season_save_path(), pending, pending_error) &&
+            pending.in_progress_id >= 0) {
+            g_season_watch = true;
         }
     }
 

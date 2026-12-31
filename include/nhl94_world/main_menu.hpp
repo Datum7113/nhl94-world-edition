@@ -29,6 +29,9 @@ enum class MenuRow {
 // 3 New Playoffs/7 game, 4 Shootout. Value 1 is Continue Playoffs and is
 // not offered on a fresh setup screen.
 inline constexpr int kPlayModeExhibition = 0;
+// World Edition season mode. This value is not a 1994 setup word. A season
+// game is written to the cartridge as Exhibition.
+inline constexpr int kPlayModeSeason = 100;
 inline constexpr int kPlayModeNewPlayoffs = 2;
 inline constexpr int kPlayModeNewPlayoffs7 = 3;
 inline constexpr int kPlayModeShootout = 4;

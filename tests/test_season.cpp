@@ -109,6 +109,7 @@ void test_season() {
         CHECK(nhl94_world::season_begin_played_game(shl, game_id, "1p", "", error));
         CHECK(nhl94_world::season_finish_played_game(loaded.db, shl, game_id, 4, 1, 30, 20, "", error));
         CHECK_EQ(shl.games[static_cast<std::size_t>(first)].decided_by, std::string("1p"));
+        CHECK_EQ(shl.last_choice, std::string("1p"));
         const auto rows = nhl94_world::season_standings(loaded.db, shl);
         bool found = false;
         for (const nhl94_world::SeasonStanding& row : rows) {
@@ -158,6 +159,11 @@ void test_season() {
         const std::string path = temp_save_path();
         CHECK(nhl94_world::season_begin_played_game(live, game_id, "2p", path, error));
         CHECK_EQ(live.last_choice, std::string("2p"));
+        nhl94_world::SeasonState pending;
+        CHECK(nhl94_world::season_read(path, pending, error));
+        CHECK_EQ(pending.in_progress_id, game_id);
+        CHECK_EQ(pending.in_progress_choice, std::string("2p"));
+        CHECK_EQ(pending.last_choice, std::string("2p"));
         nhl94_world::SeasonState reloaded;
         CHECK(nhl94_world::season_load(path, loaded.db, reloaded, error));
         const nhl94_world::SeasonGame* resolved = nullptr;
@@ -211,6 +217,124 @@ void test_season() {
         }
     }
     CHECK(saw_playin);
+
+    // v1 control: the chosen club is Player and every other club is Computer.
+    // Each finished game stores the resolved control used for that game.
+    {
+        nhl94_world::SeasonState control;
+        CHECK(nhl94_world::season_create(loaded.db, "nhl", "ANA", 3, control, error));
+        CHECK_EQ(control.version, 2);
+        CHECK_EQ(nhl94_world::season_player_team(control), std::string("ANA"));
+        CHECK(control.controls.size() == 32);
+        int players = 0;
+        int computers = 0;
+        for (const nhl94_world::SeasonTeamControl& row : control.controls) {
+            if (row.control == nhl94_world::SeasonControl::Player) {
+                ++players;
+                CHECK_EQ(row.abbrev, std::string("ANA"));
+            } else if (row.control == nhl94_world::SeasonControl::Computer) {
+                ++computers;
+            }
+        }
+        CHECK_EQ(players, 1);
+        CHECK_EQ(computers, 31);
+        const int cpu = nhl94_world::season_next_game(control);
+        CHECK(cpu >= 0);
+        if (cpu >= 0 && !nhl94_world::season_human_in_game(control, cpu)) {
+            const int cpu_id = control.games[static_cast<std::size_t>(cpu)].id;
+            CHECK(nhl94_world::season_sim_game(loaded.db, control, cpu_id, "", error));
+            CHECK_EQ(control.games[static_cast<std::size_t>(cpu)].resolved_control,
+                     nhl94_world::SeasonControl::Computer);
+            CHECK_EQ(control.games[static_cast<std::size_t>(cpu)].home_control,
+                     nhl94_world::SeasonControl::Computer);
+            CHECK_EQ(control.games[static_cast<std::size_t>(cpu)].away_control,
+                     nhl94_world::SeasonControl::Computer);
+        }
+        CHECK(nhl94_world::season_sim_to_user_game(loaded.db, control, "", error));
+        const int human = nhl94_world::season_next_game(control);
+        CHECK(human >= 0);
+        if (human >= 0) {
+            const nhl94_world::SeasonGame& next = control.games[static_cast<std::size_t>(human)];
+            const int human_id = next.id;
+            const bool ana_home = next.home == "ANA";
+            CHECK(nhl94_world::season_begin_played_game(control, human_id, "1p", "", error));
+            CHECK(nhl94_world::season_finish_played_game(loaded.db, control, human_id, 2, 1, 20, 18, "",
+                                                         error));
+            const nhl94_world::SeasonGame& played = control.games[static_cast<std::size_t>(human)];
+            CHECK_EQ(played.active_team, std::string("ANA"));
+            CHECK_EQ(played.resolved_control, nhl94_world::SeasonControl::Player);
+            CHECK_EQ(ana_home ? played.home_control : played.away_control,
+                     nhl94_world::SeasonControl::Player);
+            CHECK_EQ(ana_home ? played.away_control : played.home_control,
+                     nhl94_world::SeasonControl::Computer);
+            CHECK(nhl94_world::season_sim_to_user_game(loaded.db, control, "", error));
+            const int sim_index = nhl94_world::season_next_game(control);
+            CHECK(sim_index >= 0);
+            if (sim_index >= 0) {
+                const int sim_id = control.games[static_cast<std::size_t>(sim_index)].id;
+                CHECK(nhl94_world::season_sim_game(loaded.db, control, sim_id, "", error));
+                CHECK_EQ(control.games[static_cast<std::size_t>(sim_index)].resolved_control,
+                         nhl94_world::SeasonControl::Simulated);
+            }
+        }
+        const std::string control_path = "season_test_control.json";
+        CHECK(nhl94_world::season_save(control_path, control, error));
+        nhl94_world::SeasonState loaded_control;
+        CHECK(nhl94_world::season_read(control_path, loaded_control, error));
+        CHECK_EQ(nhl94_world::season_player_team(loaded_control), std::string("ANA"));
+        CHECK_EQ(nhl94_world::season_team_control(loaded_control, "BOS"),
+                 nhl94_world::SeasonControl::Computer);
+        std::remove(control_path.c_str());
+
+        // An older save that only names one club migrates to Player / Computer.
+        const std::string legacy_path = "season_test_legacy.json";
+        {
+            std::ofstream out(legacy_path);
+            out << "{\n  \"version\": 1,\n  \"seed\": \"3\",\n  \"league\": \"nhl\",\n"
+                   "  \"team\": \"ANA\",\n  \"phase\": \"preseason\",\n  \"trophy\": \"Stanley Cup\",\n"
+                   "  \"champion\": \"\",\n  \"last_choice\": \"1p\",\n  \"in_progress_id\": -1,\n"
+                   "  \"in_progress_choice\": \"\",\n  \"next_series_id\": 1,\n  \"games\": [\n"
+                   "    {\"id\": 0, \"phase\": \"preseason\", \"round\": \"\", \"home\": \"ANA\", "
+                   "\"away\": \"BOS\", \"series\": -1, \"n\": 0, \"counts\": false, \"tie\": false, "
+                   "\"done\": false, \"hg\": 0, \"ag\": 0, \"hs\": 0, \"as\": 0, \"ot\": false, "
+                   "\"so\": false, \"by\": \"\", \"box\": \"\"}\n  ],\n  \"series\": []\n}\n";
+        }
+        nhl94_world::SeasonState legacy;
+        CHECK(nhl94_world::season_read(legacy_path, legacy, error));
+        CHECK_EQ(nhl94_world::season_player_team(legacy), std::string("ANA"));
+        CHECK_EQ(nhl94_world::season_team_control(legacy, "ANA"), nhl94_world::SeasonControl::Player);
+        CHECK_EQ(nhl94_world::season_team_control(legacy, "BOS"), nhl94_world::SeasonControl::Computer);
+        std::remove(legacy_path.c_str());
+    }
+
+    // A user game can be 2 Players one night and simulated the next. The last
+    // choice is the default stored for the following game.
+    nhl94_world::SeasonState choices;
+    CHECK(nhl94_world::season_create(loaded.db, "shl", "BIF", 21, choices, error));
+    CHECK_EQ(choices.last_choice, std::string("1p"));
+    CHECK(nhl94_world::season_sim_to_user_game(loaded.db, choices, "", error));
+    CHECK_EQ(choices.last_choice, std::string("1p"));
+    const int choice_index = nhl94_world::season_next_game(choices);
+    CHECK(choice_index >= 0);
+    if (choice_index >= 0) {
+        const int game_id = choices.games[static_cast<std::size_t>(choice_index)].id;
+        CHECK(nhl94_world::season_begin_played_game(choices, game_id, "2p", "", error));
+        CHECK_EQ(choices.last_choice, std::string("2p"));
+        CHECK(nhl94_world::season_finish_played_game(loaded.db, choices, game_id, 3, 2, 28, 24, "",
+                                                     error));
+        CHECK_EQ(choices.games[static_cast<std::size_t>(choice_index)].decided_by, std::string("2p"));
+        CHECK_EQ(choices.last_choice, std::string("2p"));
+        CHECK(nhl94_world::season_sim_to_user_game(loaded.db, choices, "", error));
+        CHECK_EQ(choices.last_choice, std::string("2p"));
+        const int next_user = nhl94_world::season_next_game(choices);
+        CHECK(next_user >= 0);
+        if (next_user >= 0) {
+            const int sim_id = choices.games[static_cast<std::size_t>(next_user)].id;
+            CHECK(nhl94_world::season_sim_game(loaded.db, choices, sim_id, "", error));
+            CHECK_EQ(choices.games[static_cast<std::size_t>(next_user)].decided_by, std::string("sim"));
+            CHECK_EQ(choices.last_choice, std::string("sim"));
+        }
+    }
 
     std::remove(path_a.c_str());
     std::remove(path_b.c_str());

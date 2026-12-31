@@ -27,6 +27,7 @@ compile_commands.json
 # Season saves stay next to the executable. Never commit them.
 season.json
 season.json.tmp
+season_test_*.json
 
 # Runtime leftovers.
 *.log

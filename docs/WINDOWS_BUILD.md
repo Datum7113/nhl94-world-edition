@@ -100,6 +100,16 @@ To prefill SKA vs Toronto and still use the menu:
 .\build\nhl94recomp-build\Release\NHL94Recomp.exe <path-to-your-ROM> --no-launcher --home-league khl --home SKA --away-league nhl --away TOR --rating-mode world
 ```
 
+Season is on the Play Mode row. Choose a league and a club, then use the
+hub. Setup does not ask for 1 Player or 2 Players. Before each of your
+club's games, Left and Right on This game choose 1 Player, 2 Players, or
+Sim. The last choice is the default for the next game. After a played
+game, close the window and start the same executable again to return to
+the hub. The season save is `season.json` next to the executable.
+Delete that file to start a different season from a fresh setup. An
+existing save opens the hub when the executable starts, and Start Game
+on Season continues that save.
+
 `--quick-start` skips the menu and goes to the pre-game screen.
 `--no-picker` does the same. `--classic-menus` restores the 1994 title
 and setup screens, including the earlier club picker.

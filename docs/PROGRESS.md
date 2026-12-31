@@ -81,7 +81,7 @@ build tree and builds the hooked match engine. See `docs/WINDOWS_BUILD.md`.
 | `f422991` | Record the banner commit hash in PROGRESS.md. |
 | `94dc1df` | Remove personal names and machine paths from the project files. |
 | `28c2b5f` | Add the public README, credits, and Windows build steps. |
-| season core | Add season schedules, simulation, standings, playoffs, and atomic saves. |
+| `127ceef` | Add season schedules, simulation, standings, playoffs, and atomic saves. |
 
 ## Core 7 rating calibration
 
@@ -393,19 +393,95 @@ the original logo tiles. After this change CTest passed
 `nhl94_world_recomp_pregame`, `nhl94_world_recomp_bugfix`, and
 `nhl94_world_recomp_rink_art`.
 
+## Season mode
+
+Play Mode cycles Exhibition, Season, New Playoffs, New Playoffs/7, and
+Shootout. Season is World Edition value 100. The cartridge and WRAM still
+receive Exhibition 0, because a season match is one 1994 game.
+
+Season setup picks a Core 7 league and one club. It does not lock 1 Player
+or 2 Players. The hub then offers the next game, a This game choice of
+1 Player, 2 Players, or Sim, sim to the next human game, standings, the
+schedule, and the playoff bracket. Left and Right cycle that choice.
+The season stores the last confirmed choice in `last_choice` and uses it
+as the default for the next human game. A new season starts at `1p`.
+Start Game on Season continues `season.json` when that save exists.
+
+The save stores a control setting for every club: `player`, `coach`,
+`computer`, or `simulated`. v1 sets the chosen club to Player and every
+other club to Computer. Each game stores the resolved control used for
+that game: `home_control`, `away_control`, `resolved_control`, and
+`active_team`. A played v1 game resolves the Player club against
+Computer. A hub simulation of that club's game resolves as Simulated.
+A game between two Computer clubs resolves as Computer. An older save
+that only names one club is read as that club Player and the others
+Computer.
+
+Each finished game records `decided_by`: `1p`, `2p`, `sim`, or
+`reload-sim`. A played game is marked in progress and saved before the
+match starts. The score is read from `$C6DA` and `$CA3E`, and shots from
+`$C6CE` and `$CA32`, after period word `$C466` is at least 2, the clock
+`$C468` is 0, and the score has stayed still. A decided score waits 180
+frames. A tied score waits 900 frames, because overtime or a shootout may
+still start. This end-of-game check is a heuristic. It has not been
+watched through a full on-ice game in this run. After the result is
+saved, start the executable again to return to the hub. If the process
+ends while a played game is still in progress, reload resolves that game
+with its fixed seed and records `reload-sim`.
+
+1 Player uses One - Home or One - Visitor from the user's side. 2 Players
+uses Two - Teammates. Whether teammates always control the user's club
+when that club is the visitor is unverified.
+
+Schedules are generated to each league's 2025-26 game count. They are not
+the official calendars. NHL clubs play 82 games and 4 generated preseason
+games that do not count in the standings. The other Core 7 leagues skip
+preseason. NHL and KHL use 2-1-0 with an overtime or shootout loss point.
+The European leagues use 3-2-1-0. Standings sort by points, then
+regulation wins and ROW for the 2-point leagues, wins, a pairwise
+head-to-head, goal difference, goals for, and abbreviation. Later official
+tiebreakers are not applied. NHL divisions are listed in the season code
+because the league JSON has no division field.
+
+Playoffs use each league's 2025-26 shape and trophy name, with a fixed
+bracket and no reseeding except where the notes in `season.cpp` say the
+format reseeds. Sim results are written to `season.json` beside the
+executable before they are shown. The same season seed and game id always
+produce the same simulated score.
+
+A desktop check started an NHL season for Anaheim. Setup showed League,
+Team, and Start season only. The hub cycled This game through 1 Player,
+2 Players, and Sim. Simming Anaheim's preseason game stored `last_choice`
+`sim` and `by` `sim`. Relaunching opened the hub with Sim as the default.
+CTest on the match-engine build passed `nhl94_world_tests` (92353 checks),
+`nhl94_world_linkage_check`, `nhl94_world_recomp_boot`,
+`nhl94_world_recomp_team_select`, `nhl94_world_recomp_pregame`,
+`nhl94_world_recomp_bugfix`, and `nhl94_world_recomp_rink_art`.
+
+## Roadmap
+
+These Season features are designed for, and the save already has the
+control fields they need. They are not implemented in this run.
+
+- Coaching. The human only makes line changes and edits lines. The
+  skaters are CPU-controlled. Coaching is 1-player only. A club set to
+  Coach would use this mode. v1 does not offer Coach.
+- Tecmo Super Bowl-style season. Every club in the league gets a control
+  setting of Player, Coach, Computer, or Simulated. If both clubs in a
+  game are Player or Coach, Player 1 picks which club is actively played
+  and the other club is Computer-controlled for that game only. The
+  per-game resolved control records that choice. v1 keeps one Player
+  club and Computer for the rest.
+
 ## Not in this run
 
 - A drawn home-team center-ice logo. The hide leaves a hook for
   `data/logos/<league>/<ABBR>.png`, and the rink stays plain ice until
   that draw exists.
-- Season mode data layer is in `src/core/season.cpp`. Schedules are
-  generated to each league's 2025-26 game count, not copied from the
-  official calendars. The menu, hub, and played-game capture are the
-  next commits. Injuries, Dynasty, and affiliates are still later.
+- Injuries, Dynasty, and affiliates.
 - Real club logo images and the original 1994 menu music. The 1994
   team-select banners still show the slot city names when
   `--classic-menus` is on.
-- Public GitHub release. The cleaned tree is prepared on `public-release`.
 - Three stars for injected clubs, a live Continue Playoffs password, runaway speed, and rocket pass.
 
 ## Build (core, no ROM)

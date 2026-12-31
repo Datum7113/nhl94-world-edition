@@ -117,6 +117,7 @@ target_sources(NHL94Recomp PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/nhl94_rink_art.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/team_picker.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/main_menu_ui.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/season_ui.cpp"
 )
 target_include_directories(NHL94Recomp PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
