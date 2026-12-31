@@ -82,6 +82,7 @@ build tree and builds the hooked match engine. See `docs/WINDOWS_BUILD.md`.
 | `94dc1df` | Remove personal names and machine paths from the project files. |
 | `28c2b5f` | Add the public README, credits, and Windows build steps. |
 | `127ceef` | Add season schedules, simulation, standings, playoffs, and atomic saves. |
+| `961a76a` | Add the Season hub, per-game 1 Player / 2 Players / Sim choice, and per-club control settings. |
 
 ## Core 7 rating calibration
 
