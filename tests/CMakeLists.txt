@@ -16,6 +16,7 @@ add_executable(nhl94_world_tests
     test_main_menu.cpp
     test_bugfix.cpp
     test_utf8_text.cpp
+    test_season.cpp
 )
 target_link_libraries(nhl94_world_tests PRIVATE nhl94_world::nhl94_world)
 target_include_directories(nhl94_world_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

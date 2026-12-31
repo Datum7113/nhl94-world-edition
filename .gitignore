@@ -24,6 +24,10 @@ compile_commands.json
 *.VC.db
 .idea/
 
+# Season saves stay next to the executable. Never commit them.
+season.json
+season.json.tmp
+
 # Runtime leftovers.
 *.log
 __pycache__/

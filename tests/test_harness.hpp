@@ -44,3 +44,4 @@ void test_match_setup();
 void test_main_menu();
 void test_bugfix();
 void test_utf8_text();
+void test_season();

@@ -26,6 +26,7 @@ add_library(nhl94_world STATIC
     src/core/utf8_text.cpp
     src/core/world_db.cpp
     src/core/promotion.cpp
+    src/core/season.cpp
     src/engine/nhl94_attrs.cpp
     src/engine/nhl94_rom.cpp
     src/engine/match_setup.cpp

@@ -81,6 +81,7 @@ build tree and builds the hooked match engine. See `docs/WINDOWS_BUILD.md`.
 | `f422991` | Record the banner commit hash in PROGRESS.md. |
 | `94dc1df` | Remove personal names and machine paths from the project files. |
 | `28c2b5f` | Add the public README, credits, and Windows build steps. |
+| season core | Add season schedules, simulation, standings, playoffs, and atomic saves. |
 
 ## Core 7 rating calibration
 
@@ -397,12 +398,10 @@ the original logo tiles. After this change CTest passed
 - A drawn home-team center-ice logo. The hide leaves a hook for
   `data/logos/<league>/<ABBR>.png`, and the rink stays plain ice until
   that draw exists.
-- Regular Season schedules, injuries, Dynasty, affiliates. The World
-  Edition menu labels the stock single-game Play Mode Exhibition. A true
-  Regular Season with a schedule is still Phase 2. The mode labels sit
-  near `$0F7D18`. Playoff round names sit near `$0176E0`. The dump has
-  no plain ASCII `Standings` or `Schedule` string, so Phase 2 still has
-  to find the season state in WRAM.
+- Season mode data layer is in `src/core/season.cpp`. Schedules are
+  generated to each league's 2025-26 game count, not copied from the
+  official calendars. The menu, hub, and played-game capture are the
+  next commits. Injuries, Dynasty, and affiliates are still later.
 - Real club logo images and the original 1994 menu music. The 1994
   team-select banners still show the slot city names when
   `--classic-menus` is on.

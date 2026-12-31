@@ -17,6 +17,7 @@ int main() {
     test_main_menu();
     test_bugfix();
     test_utf8_text();
+    test_season();
     if (g_tests_failed) {
         std::fprintf(stderr, "%d / %d checks failed\n", g_tests_failed, g_tests_run);
         return 1;
