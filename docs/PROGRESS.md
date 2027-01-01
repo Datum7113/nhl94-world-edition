@@ -409,6 +409,27 @@ Future features:
   versus non-Olympic-year difference. An Olympic year has a February
   Olympic break with NHL players. The World Championship is every spring
   and uses only NHL players whose clubs have been eliminated.
+- Modern rules review (planned): review rule changes since 1993-94 per
+  league and add a Rules setting, Modern (default) or 1994. Items include
+  no ties and shootouts; 5-minute 3-on-3 regular-season overtime (NHL,
+  and European leagues also 3-on-3 with 3-2-1-0 points); the overtime-loss
+  point; 2005 line changes and the goalie trapezoid, done with the
+  rink-size work because they move the lines; the two-line pass removed;
+  the team that ices cannot change lines; hybrid icing; delay of game for
+  the puck over the glass; overtime penalties that give 4-on-3 or 5-on-3;
+  and playoff overtime that stays 20-minute 5-on-5 sudden death.
+  League-by-league details still need research. Slapshots stay prominent,
+  even though they are rarer in today's game.
+- Fighting (planned): NHL '94 dropped fights after NHLPA '93. Add them
+  back with per-league penalty rules, a fight-frequency modifier from
+  real fights-per-game data where available, a user slider, and an on/off
+  toggle. A new fight animation is needed. NHL majors are typically 5
+  minutes; most European and IIHF-rule leagues use a game misconduct or
+  match penalty; the KHL sits in between.
+- Arena audio (planned): PC-side clips at organ moments, one folder per
+  team or league. North American clubs get organ music. European clubs
+  get chants, drums, or brass-band sets. Ship only original, traditional,
+  or public-domain audio. Users can add their own clips.
 
 ## Not in this run
 
